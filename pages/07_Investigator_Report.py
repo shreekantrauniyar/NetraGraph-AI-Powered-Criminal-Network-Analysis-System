@@ -26,29 +26,51 @@ with c2:
     top_n = st.slider("Top Suspects to Include", 5, 25, 12)
 
 html_report = generate_html_report(case_title, G, analytics, top_n=top_n)
-pdf_bytes = generate_pdf_report(case_title, G, analytics, top_n=min(top_n, 15))
+
+
+def _build_pdf_dossier(
+    _title: str = case_title,
+    _graph=G,
+    _analytics=analytics,
+    _top_n: int = top_n,
+) -> bytes:
+    pdf_data = generate_pdf_report(_title, _graph, _analytics, top_n=min(_top_n, 15))
+    log_audit_event("EXPORT_PDF_REPORT", {"case_title": _title, "top_n": _top_n})
+    return pdf_data
+
+
+def _build_html_dossier(
+    _title: str = case_title,
+    _html: str = html_report,
+    _top_n: int = top_n,
+) -> bytes:
+    log_audit_event("EXPORT_HTML_REPORT", {"case_title": _title, "top_n": _top_n})
+    return _html.encode("utf-8")
+
 
 b1, b2, _ = st.columns([1, 1, 2])
 with b1:
-    if st.download_button(
+    st.download_button(
         "Download PDF Case Dossier",
-        data=pdf_bytes,
+        data=_build_pdf_dossier,
         file_name="netragraph_case_report.pdf",
         mime="application/pdf",
+        key="download_pdf_dossier",
+        on_click="ignore",
         type="primary",
-        use_container_width=True,
-    ):
-        log_audit_event("EXPORT_PDF_REPORT", {"case_title": case_title, "top_n": top_n})
+        width="stretch",
+    )
 
 with b2:
-    if st.download_button(
+    st.download_button(
         "Download HTML Case Dossier",
-        data=html_report.encode("utf-8"),
+        data=_build_html_dossier,
         file_name="netragraph_case_report.html",
         mime="text/html",
-        use_container_width=True,
-    ):
-        log_audit_event("EXPORT_HTML_REPORT", {"case_title": case_title, "top_n": top_n})
+        key="download_html_dossier",
+        on_click="ignore",
+        width="stretch",
+    )
 
 st.subheader("Live Dossier Preview")
 components.html(html_report, height=720, scrolling=True)

@@ -168,9 +168,11 @@ with g_col:
         components.html(pyvis_html, height=640, scrolling=False)
         st.download_button(
             "Download Interactive Graph (HTML)",
-            data=pyvis_html.encode("utf-8"),
+            data=lambda _html=pyvis_html: _html.encode("utf-8"),
             file_name="netragraph_network.html",
             mime="text/html",
+            key="download_pyvis_html",
+            on_click="ignore",
         )
 
 with insp_col:
