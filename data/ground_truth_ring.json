@@ -1,0 +1,77 @@
+[
+  {
+    "person_id": "P001",
+    "name": "Vikramjit Singh Gill",
+    "role": "Kingpin"
+  },
+  {
+    "person_id": "P002",
+    "name": "Mohammed Irfan Khan",
+    "role": "Lieutenant"
+  },
+  {
+    "person_id": "P003",
+    "name": "Raghavendra Shetty",
+    "role": "Lieutenant"
+  },
+  {
+    "person_id": "P004",
+    "name": "Sandeep Kulkarni",
+    "role": "Lieutenant"
+  },
+  {
+    "person_id": "P005",
+    "name": "Arjun Gowda",
+    "role": "Courier"
+  },
+  {
+    "person_id": "P006",
+    "name": "Imran Pasha",
+    "role": "Courier"
+  },
+  {
+    "person_id": "P007",
+    "name": "Karthik Nair",
+    "role": "Courier"
+  },
+  {
+    "person_id": "P008",
+    "name": "Deepak Verma",
+    "role": "Courier"
+  },
+  {
+    "person_id": "P009",
+    "name": "Harshvardhan Parekh",
+    "role": "Financier"
+  },
+  {
+    "person_id": "P010",
+    "name": "Nitin Agarwal",
+    "role": "Financier"
+  },
+  {
+    "person_id": "P011",
+    "name": "Farhan Siddiqui",
+    "role": "Financier"
+  },
+  {
+    "person_id": "P012",
+    "name": "Ramesh Babu",
+    "role": "Peripheral Associate"
+  },
+  {
+    "person_id": "P013",
+    "name": "Santosh Hegde",
+    "role": "Peripheral Associate"
+  },
+  {
+    "person_id": "P014",
+    "name": "Prakash Rao",
+    "role": "Peripheral Associate"
+  },
+  {
+    "person_id": "P015",
+    "name": "Zaid Qureshi",
+    "role": "Peripheral Associate"
+  }
+]

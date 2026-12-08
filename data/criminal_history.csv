@@ -1,0 +1,66 @@
+record_id,person_id,case_number,year,ipc_bns_section,offense_category,status,co_accused_ids,police_station
+HIST0001,P001,CR-2023-412,2023,NDPS Act Sec 21/29,Narcotics Trafficking,Accused,P002;P004,Indiranagar PS
+HIST0002,P002,CR-2023-412,2023,NDPS Act Sec 21/29,Narcotics Trafficking,Accused,P001;P004,Indiranagar PS
+HIST0003,P004,CR-2023-412,2023,NDPS Act Sec 21/29,Narcotics Trafficking,Accused,P001;P002,Indiranagar PS
+HIST0004,P001,CR-2024-889,2024,PMLA Sec 3/4,Hawala & Money Laundering,Accused,P009;P010,Bengaluru EOW
+HIST0005,P009,CR-2024-889,2024,PMLA Sec 3/4,Hawala & Money Laundering,Accused,P001;P010,Bengaluru EOW
+HIST0006,P010,CR-2024-889,2024,PMLA Sec 3/4,Hawala & Money Laundering,Accused,P001;P009,Bengaluru EOW
+HIST0007,P003,CR-2022-195,2022,Customs Act Sec 135,Port Smuggling,Convict,P013,Mangaluru Port PS
+HIST0008,P013,CR-2022-195,2022,Customs Act Sec 135,Port Smuggling,Acquitted,P003,Mangaluru Port PS
+HIST0009,P002,CR-2024-510,2024,BNS Sec 111,Organized Crime,Accused,P005;P006,Shivajinagar PS
+HIST0010,P005,CR-2024-510,2024,BNS Sec 111,Organized Crime,Convict,P002;P006,Shivajinagar PS
+HIST0011,P006,CR-2024-510,2024,BNS Sec 111,Organized Crime,Accused,P002;P005,Shivajinagar PS
+HIST0012,P007,CR-2025-114,2025,NDPS Act Sec 20,Narcotics Courier,Absconding,P003;P008,Hubballi Town PS
+HIST0013,P008,CR-2025-114,2025,NDPS Act Sec 20,Narcotics Courier,Accused,P003;P007,Hubballi Town PS
+HIST0014,P011,CR-2024-730,2024,IPC 420 / 120B,Shell Company Fraud,Accused,P009;P015,Hyderabad CCS
+HIST0015,P015,CR-2024-730,2024,IPC 420 / 120B,Shell Company Fraud,Accused,P009;P011,Hyderabad CCS
+HIST0016,P012,CR-2021-308,2021,IPC 384,Extortion,Convict,P002,Yeshwanthpur PS
+HIST0017,P014,CR-2025-229,2025,NDPS Act Sec 25,Precursor Diversion,Accused,P004,Whitefield PS
+HIST0018,P005,CR-2025-601,2025,IPC 379,Vehicle Theft,Convict,,KR Market PS
+HIST0019,P008,CR-2023-774,2023,IPC 323,Highway Assault,Convict,,Hubballi Town PS
+HIST0020,P010,CR-2022-044,2022,FEMA Sec 13,Forex Violation,Convict,P009,Chickpet PS
+HIST0021,P052,CR-2025-895,2025,BNS Sec 281,Rash Driving,Acquitted,,Bengaluru PS
+HIST0022,P182,CR-2021-111,2021,IPC 323,Neighborhood Dispute,Accused,,Mumbai PS
+HIST0023,P026,CR-2025-788,2025,IPC 379,Petty Theft,Convict,,Bengaluru PS
+HIST0024,P053,CR-2023-407,2023,IPC 379,Petty Theft,Accused,,Bengaluru PS
+HIST0025,P165,CR-2024-942,2024,BNS Sec 281,Rash Driving,Convict,,Mumbai PS
+HIST0026,P081,CR-2025-104,2025,BNS Sec 281,Rash Driving,Accused,,Mangaluru PS
+HIST0027,P032,CR-2022-643,2022,IPC 323,Neighborhood Dispute,Accused,,Bengaluru PS
+HIST0028,P238,CR-2022-306,2022,BNS Sec 281,Rash Driving,Accused,,Mangaluru PS
+HIST0029,P077,CR-2020-327,2020,IPC 379,Petty Theft,Accused,,Bengaluru PS
+HIST0030,P103,CR-2020-604,2020,BNS Sec 281,Rash Driving,Acquitted,,Hubballi PS
+HIST0031,P065,CR-2021-611,2021,IPC 379,Petty Theft,Acquitted,,Bengaluru PS
+HIST0032,P063,CR-2019-430,2019,IPC 420,Cheque Bounce / Civil Fraud,Acquitted,,Hyderabad PS
+HIST0033,P162,CR-2024-238,2024,IPC 379,Petty Theft,Accused,,Bengaluru PS
+HIST0034,P040,CR-2025-355,2025,IPC 379,Petty Theft,Acquitted,,Mumbai PS
+HIST0035,P141,CR-2023-726,2023,BNS Sec 281,Rash Driving,Acquitted,,Chennai PS
+HIST0036,P016,CR-2022-119,2022,IPC 379,Petty Theft,Acquitted,,Bengaluru PS
+HIST0037,P081,CR-2021-331,2021,IPC 379,Petty Theft,Acquitted,,Mangaluru PS
+HIST0038,P082,CR-2021-965,2021,IPC 420,Cheque Bounce / Civil Fraud,Convict,,Chennai PS
+HIST0039,P248,CR-2022-785,2022,IPC 323,Neighborhood Dispute,Acquitted,,Hyderabad PS
+HIST0040,P068,CR-2020-959,2020,BNS Sec 281,Rash Driving,Acquitted,,Bengaluru PS
+HIST0041,P115,CR-2023-165,2023,IPC 379,Petty Theft,Accused,,Bengaluru PS
+HIST0042,P077,CR-2025-158,2025,IPC 379,Petty Theft,Convict,,Bengaluru PS
+HIST0043,P028,CR-2021-162,2021,IPC 420,Cheque Bounce / Civil Fraud,Acquitted,,Mangaluru PS
+HIST0044,P111,CR-2023-268,2023,IPC 420,Cheque Bounce / Civil Fraud,Convict,,Bengaluru PS
+HIST0045,P235,CR-2024-398,2024,IPC 323,Neighborhood Dispute,Accused,,Bengaluru PS
+HIST0046,P177,CR-2021-427,2021,IPC 379,Petty Theft,Convict,,Mumbai PS
+HIST0047,P194,CR-2022-419,2022,BNS Sec 281,Rash Driving,Acquitted,,Bengaluru PS
+HIST0048,P031,CR-2019-223,2019,BNS Sec 281,Rash Driving,Convict,,Bengaluru PS
+HIST0049,P181,CR-2024-323,2024,IPC 379,Petty Theft,Accused,,Hyderabad PS
+HIST0050,P205,CR-2025-244,2025,BNS Sec 281,Rash Driving,Accused,,Bengaluru PS
+HIST0051,P178,CR-2021-721,2021,IPC 379,Petty Theft,Accused,,Bengaluru PS
+HIST0052,P140,CR-2023-526,2023,IPC 323,Neighborhood Dispute,Acquitted,,Mumbai PS
+HIST0053,P211,CR-2021-774,2021,IPC 420,Cheque Bounce / Civil Fraud,Convict,,Mumbai PS
+HIST0054,P017,CR-2022-290,2022,BNS Sec 281,Rash Driving,Accused,,Bengaluru PS
+HIST0055,P025,CR-2024-890,2024,IPC 323,Neighborhood Dispute,Acquitted,,Mangaluru PS
+HIST0056,P074,CR-2020-910,2020,IPC 379,Petty Theft,Accused,,Bengaluru PS
+HIST0057,P215,CR-2024-380,2024,IPC 379,Petty Theft,Acquitted,,Hubballi PS
+HIST0058,P043,CR-2019-620,2019,IPC 379,Petty Theft,Acquitted,,Bengaluru PS
+HIST0059,P218,CR-2021-460,2021,BNS Sec 281,Rash Driving,Acquitted,,Chennai PS
+HIST0060,P060,CR-2025-957,2025,IPC 420,Cheque Bounce / Civil Fraud,Convict,,Bengaluru PS
+HIST0061,P039,CR-2023-630,2023,BNS Sec 281,Rash Driving,Accused,,Chennai PS
+HIST0062,P198,CR-2023-379,2023,BNS Sec 281,Rash Driving,Accused,,Mumbai PS
+HIST0063,P103,CR-2021-715,2021,IPC 379,Petty Theft,Acquitted,,Hubballi PS
+HIST0064,P042,CR-2022-189,2022,IPC 420,Cheque Bounce / Civil Fraud,Accused,,Pune PS
+HIST0065,P200,CR-2025-200,2025,IPC 323,Neighborhood Dispute,Convict,,Mysuru PS

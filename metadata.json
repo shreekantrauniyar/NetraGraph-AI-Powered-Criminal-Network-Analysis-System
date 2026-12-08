@@ -1,0 +1,6 @@
+{
+  "name": "NetraGraph - Criminal Network Analysis System",
+  "description": "AI-Powered Criminal Network Analysis System for Smart India Hackathon 2026 (PS 26189 - Ministry of Home Affairs) using Streamlit, NetworkX, PyVis, and offline NLP.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
