@@ -9,6 +9,11 @@ font = "sans serif"
 [server]
 headless = true
 enableCORS = false
+enableXsrfProtection = false
+enableWebsocketCompression = false
+websocketPingInterval = 20
+allowedHosts = ["*"]
+fileWatcherType = "none"
 maxUploadSize = 50
 
 [browser]
