@@ -2,15 +2,19 @@
 
 from __future__ import annotations
 
+import html
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from modules.ui_components import get_pipeline, render_page_header
+from modules.ui_components import get_pipeline, render_page_header, style_plotly_fig
 
-st.set_page_config(page_title="Suspect Profile | NetraGraph", page_icon="🕵️", layout="wide")
-render_page_header("Suspect 360-Degree Intelligence Dossier")
+st.set_page_config(page_title="Suspect Profile | NetraGraph", page_icon="◆", layout="wide")
+render_page_header(
+    "Suspect 360° Intelligence Dossier",
+    "Unified subject profile, explainable multi-channel risk decomposition, temporal activity, and corroborating evidence",
+)
 
 pipeline = get_pipeline()
 datasets = pipeline["datasets"]
@@ -36,6 +40,7 @@ pid = selected.split(" — ")[0].strip()
 s_row = suspect_df[suspect_df["person_id"] == pid].iloc[0]
 p_row = persons_df[persons_df["person_id"] == pid].iloc[0]
 
+
 def _s(val: object, fallback: str = "") -> str:
     return fallback if val is None or pd.isna(val) or not str(val).strip() else str(val).strip()
 
@@ -47,28 +52,33 @@ age_display = int(float(p_row["age"])) if pd.notna(p_row.get("age")) else "N/A"
 area_display = _s(p_row.get("area"), "Unknown")
 city_display = _s(p_row.get("city"), "Unknown")
 occ_display = _s(p_row.get("occupation"), "Unknown")
-col_id, col_lead = st.columns([1.2, 1.8])
+
+prio = str(s_row["priority"])
+prio_color = "#F87171" if prio == "Critical" else ("#FBBF24" if prio == "High" else ("#38BDF8" if prio == "Medium" else "#94A3B8"))
+
+col_id, col_lead = st.columns([1.25, 1.75])
 
 with col_id:
     st.markdown(
         f"""
-        <div style="display:flex;gap:16px;align-items:center;background:#111827;border:1px solid #1E293B;padding:16px;border-radius:10px;">
-          <div style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#00D4FF,#1D4ED8);
-                      display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:#0A0E17;flex-shrink:0;">
-            {initials}
+        <div style="display:flex;gap:16px;align-items:center;background:#111827;border:1px solid #1E293B;padding:18px;border-radius:8px;">
+          <div style="width:64px;height:64px;border-radius:8px;background:#162032;border:1px solid #334155;
+                      display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#F8FAFC;flex-shrink:0;">
+            {html.escape(initials)}
           </div>
-          <div>
-            <div style="font-size:20px;font-weight:700;color:#F8FAFC;">{name_display} ({pid})</div>
-            <div style="color:#94A3B8;font-size:13px;">Aliases: {aliases_display}</div>
-            <div style="color:#CBD5E1;font-size:13px;margin-top:4px;">
-              Age: {age_display} | {area_display}, {city_display} | {occ_display}
+          <div style="min-width:0;">
+            <div style="font-size:19px;font-weight:600;color:#F8FAFC;line-height:1.25;">
+              {html.escape(name_display)}
+              <span class="ng-mono" style="font-size:13px;color:#94A3B8;font-weight:500;">· {html.escape(pid)}</span>
             </div>
-            <div style="margin-top:6px;">
-              <span style="background:#0F172A;border:1px solid #00D4FF;color:#00D4FF;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;">
-                {s_row['predicted_role']}
-              </span>
-              <span style="background:#7F1D1D;color:#FECACA;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;margin-left:6px;">
-                Priority: {s_row['priority']} ({s_row['risk_score']:.1f}/100)
+            <div style="color:#94A3B8;font-size:12.5px;margin-top:3px;">Aliases: {html.escape(aliases_display)}</div>
+            <div style="color:#CBD5E1;font-size:12.5px;margin-top:4px;">
+              Age {age_display} · {html.escape(area_display)}, {html.escape(city_display)} · {html.escape(occ_display)}
+            </div>
+            <div style="margin-top:8px;font-size:12px;display:flex;flex-direction:column;gap:3px;">
+              <span style="color:#38BDF8;font-weight:600;">{html.escape(str(s_row['predicted_role']))}</span>
+              <span class="ng-mono" style="color:{prio_color};font-weight:600;">
+                <span class="ng-sev-dot" style="background:{prio_color};"></span>{html.escape(prio)} Priority ({s_row['risk_score']:.1f}/100)
               </span>
             </div>
           </div>
@@ -78,11 +88,22 @@ with col_id:
     )
 
 with col_lead:
-    st.markdown("#### AI-Generated Investigation Lead")
-    st.warning(s_row["investigation_lead"])
-    st.caption(f"Role Justification: {s_row['role_explanation']}")
+    st.markdown(
+        f"""
+        <div style="background:#111827;border:1px solid #1E293B;padding:16px 18px;border-radius:8px;height:100%;">
+          <div style="font-size:11.5px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#94A3B8;margin-bottom:6px;">
+            Investigative Assessment & Lead Summary
+          </div>
+          <div style="color:#F1F5F9;font-size:13.5px;line-height:1.5;">{html.escape(str(s_row['investigation_lead']))}</div>
+          <div style="color:#94A3B8;font-size:12px;margin-top:8px;">
+            <strong>Role Rationale:</strong> {html.escape(str(s_row['role_explanation']))}
+          </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
-st.markdown("<div style='height:10px'></div>", unsafe_allow_html=True)
+st.markdown("<div style='height:12px'></div>", unsafe_allow_html=True)
 
 # Owned Assets & Identifiers
 primary_phone = _s(p_row.get("primary_phone"), "None")
@@ -95,11 +116,33 @@ caller_nums = [str(x) for x in cdr_df[cdr_df["caller_id"] == pid]["caller_number
 used_sims = sorted(set(caller_nums).union({primary_phone} if primary_phone != "None" else set()))
 used_imeis = sorted(set(str(x) for x in cdr_df[cdr_df["caller_id"] == pid]["imei"].dropna()))
 
-a1, a2, a3, a4 = st.columns(4)
-a1.metric("SIMs / Phone Numbers", len(used_sims), f"Primary: {primary_phone}")
-a2.metric("IMEI Devices", len(used_imeis), f"Shared Burner IMEIs: {int(s_row['shared_imei_count'])}")
-a3.metric("Bank Account / UPI", primary_acct, upi_display)
-a4.metric("Registered Vehicle", veh_display, f"Cluster #{int(s_row['community_id'])}")
+st.markdown(
+    f"""
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px;">
+      <div style="background:#111827;border:1px solid #1E293B;border-radius:8px;padding:14px 16px;">
+        <div style="font-size:12px;color:#94A3B8;margin-bottom:4px;">SIMs / Numbers</div>
+        <div class="ng-mono" style="font-size:22px;font-weight:700;color:#F8FAFC;">{len(used_sims)}</div>
+        <div class="ng-mono" style="font-size:11.5px;color:#94A3B8;margin-top:3px;">Primary: {html.escape(primary_phone)}</div>
+      </div>
+      <div style="background:#111827;border:1px solid #1E293B;border-radius:8px;padding:14px 16px;">
+        <div style="font-size:12px;color:#94A3B8;margin-bottom:4px;">IMEI Devices</div>
+        <div class="ng-mono" style="font-size:22px;font-weight:700;color:#F8FAFC;">{len(used_imeis)}</div>
+        <div class="ng-mono" style="font-size:11.5px;color:#94A3B8;margin-top:3px;">Shared Burner IMEIs: {int(s_row['shared_imei_count'])}</div>
+      </div>
+      <div style="background:#111827;border:1px solid #1E293B;border-radius:8px;padding:14px 16px;">
+        <div style="font-size:12px;color:#94A3B8;margin-bottom:4px;">Bank Account</div>
+        <div class="ng-mono" style="font-size:18px;font-weight:700;color:#F8FAFC;margin-top:2px;word-break:break-all;">{html.escape(primary_acct)}</div>
+        <div class="ng-mono" style="font-size:11.5px;color:#94A3B8;margin-top:4px;">{html.escape(upi_display)}</div>
+      </div>
+      <div style="background:#111827;border:1px solid #1E293B;border-radius:8px;padding:14px 16px;">
+        <div style="font-size:12px;color:#94A3B8;margin-bottom:4px;">Registered Vehicle</div>
+        <div class="ng-mono" style="font-size:18px;font-weight:700;color:#F8FAFC;margin-top:2px;">{html.escape(veh_display)}</div>
+        <div class="ng-mono" style="font-size:11.5px;color:#94A3B8;margin-top:4px;">Syndicate Cluster #{int(s_row['community_id'])}</div>
+      </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
 # Explainable Risk Breakdown Chart & Timeline
 c_left, c_right = st.columns([1.0, 1.4])
@@ -130,27 +173,25 @@ with c_left:
         x="Points",
         y="Factor",
         orientation="h",
-        title="Explainable AI Risk Score Breakdown",
         color="Points",
-        color_continuous_scale="Turbo",
+        color_continuous_scale=[
+            [0.0, "#1E3A5F"],
+            [0.5, "#0284C7"],
+            [0.85, "#F59E0B"],
+            [1.0, "#EF4444"],
+        ],
     )
-    fig_brk.update_layout(
-        paper_bgcolor="#0A0E17",
-        plot_bgcolor="#111827",
-        font=dict(color="#E2E8F0"),
-        height=360,
-        margin=dict(l=15, r=15, t=45, b=20),
-        showlegend=False,
-    )
-    st.plotly_chart(fig_brk, use_container_width=True)
+    fig_brk.update_coloraxes(showscale=False)
+    style_plotly_fig(fig_brk, title="Explainable Risk Score Decomposition", height=360, show_legend=False)
+    fig_brk.update_layout(xaxis_title="Weighted Risk Points", yaxis_title=None)
+    st.plotly_chart(fig_brk, width="stretch")
 
 with c_right:
-    # Unified calls + transactions timeline
     p_txns = txns_df[(txns_df["from_person_id"] == pid) | (txns_df["to_person_id"] == pid)].copy()
     fig_tl = go.Figure()
     if not p_cdr.empty:
         c_daily = p_cdr.assign(date=p_cdr["timestamp"].fillna("").astype(str).str.slice(0, 10)).groupby("date")["call_id"].count().reset_index()
-        fig_tl.add_trace(go.Bar(x=c_daily["date"], y=c_daily["call_id"], name="CDR Calls / Day", marker_color="#00D4FF"))
+        fig_tl.add_trace(go.Bar(x=c_daily["date"], y=c_daily["call_id"], name="CDR Calls / Day", marker_color="#38BDF8"))
     if not p_txns.empty:
         t_daily = p_txns.assign(date=p_txns["timestamp"].fillna("").astype(str).str.slice(0, 10)).groupby("date")["amount"].sum().reset_index()
         fig_tl.add_trace(
@@ -163,18 +204,14 @@ with c_right:
                 line=dict(color="#F59E0B", width=2),
             )
         )
+    style_plotly_fig(fig_tl, title="Temporal Activity Timeline (Calls vs. Financial Volume)", height=360, show_legend=True)
     fig_tl.update_layout(
-        title="Temporal Activity Timeline (Calls vs. Financial Volume)",
-        paper_bgcolor="#0A0E17",
-        plot_bgcolor="#111827",
-        font=dict(color="#E2E8F0"),
-        height=360,
-        margin=dict(l=15, r=15, t=45, b=20),
-        yaxis=dict(title="Calls"),
-        yaxis2=dict(title="Rs.", overlaying="y", side="right"),
-        legend=dict(orientation="h", y=1.08),
+        margin=dict(l=18, r=18, t=64, b=24),
+        yaxis=dict(title="Calls", gridcolor="rgba(148, 163, 184, 0.10)"),
+        yaxis2=dict(title="Rs.", overlaying="y", side="right", showgrid=False, tickfont=dict(color="#94A3B8", size=11)),
+        legend=dict(orientation="h", y=1.01, yanchor="bottom", x=0.0, font=dict(size=11)),
     )
-    st.plotly_chart(fig_tl, use_container_width=True)
+    st.plotly_chart(fig_tl, width="stretch")
 
 # Linked Associates & Cases
 st.subheader("Linked Associates & Multi-Channel Evidence")
@@ -198,7 +235,7 @@ if person_graph.has_node(pid):
             }
         )
 if assoc_rows:
-    st.dataframe(pd.DataFrame(assoc_rows).sort_values("edge_weight", ascending=False), use_container_width=True, hide_index=True)
+    st.dataframe(pd.DataFrame(assoc_rows).sort_values("edge_weight", ascending=False), width="stretch", hide_index=True)
 else:
     st.info("No direct person-to-person links found.")
 
@@ -207,7 +244,7 @@ with c_hist:
     st.subheader("Prior Criminal History")
     ph = history_df[history_df["person_id"] == pid]
     if not ph.empty:
-        st.dataframe(ph[["case_number", "year", "ipc_bns_section", "offense_category", "status", "co_accused_ids"]], use_container_width=True, hide_index=True)
+        st.dataframe(ph[["case_number", "year", "ipc_bns_section", "offense_category", "status", "co_accused_ids"]], width="stretch", hide_index=True)
     else:
         st.info("No prior criminal history entries.")
 
@@ -220,6 +257,6 @@ with c_firs:
     ] if G.has_node(pid) else []
     pf = firs_df[firs_df["fir_id"].isin(fir_cases)]
     if not pf.empty:
-        st.dataframe(pf[["fir_id", "case_number", "date", "city", "event_type", "report_text"]], use_container_width=True, hide_index=True)
+        st.dataframe(pf[["fir_id", "case_number", "date", "city", "event_type", "report_text"]], width="stretch", hide_index=True)
     else:
         st.info("No active FIR mentions resolved to this person.")

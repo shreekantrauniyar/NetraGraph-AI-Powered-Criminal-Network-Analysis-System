@@ -12,12 +12,15 @@ from modules.db import append_dataframe, insert_fir_report, log_audit_event
 from modules.extraction import ENTITY_COLORS, build_resolution_index, extract_entities, get_spacy_warning
 from modules.ui_components import get_pipeline, render_page_header
 
-st.set_page_config(page_title="Entity Extraction | NetraGraph", page_icon="🔎", layout="wide")
-render_page_header("Offline NLP Entity Extraction, Event Classification & Alias Resolution")
+st.set_page_config(page_title="Entity Extraction | NetraGraph", page_icon="◆", layout="wide")
+render_page_header(
+    "NLP Entity Extraction & Resolution",
+    "Automated extraction of persons, phones, UPI handles, bank accounts, vehicles, and crime events from unstructured reports",
+)
 
 spacy_warn = get_spacy_warning()
 if spacy_warn:
-    st.warning(spacy_warn)
+    st.info(spacy_warn)
 
 pipeline = get_pipeline()
 datasets = pipeline["datasets"]
@@ -39,27 +42,31 @@ default_text = (
 selected_meta = None
 if mode == "Select Existing FIR Report" and not firs_df.empty:
     fir_labels = [f"{r['fir_id']} | {r['case_number']} | {r['city']} ({r['event_type']})" for _, r in firs_df.iterrows()]
-    choice = st.selectbox("Choose FIR Paragraph", fir_labels)
+    choice = st.selectbox("Select FIR Document", fir_labels)
     idx = fir_labels.index(choice)
     row = firs_df.iloc[idx]
     selected_meta = row.to_dict()
-    input_text = st.text_area("FIR Text (editable)", value=str(row["report_text"]), height=140)
+    input_text = st.text_area("Document Text", value=str(row["report_text"]), height=140)
 else:
-    input_text = st.text_area("Paste Unstructured FIR, Police Diary, or Chat Dump", value=default_text, height=150)
+    input_text = st.text_area("Paste Unstructured FIR, Case Diary, or Intercept Log", value=default_text, height=150)
 
 res_index = build_resolution_index(persons_df)
 result = extract_entities(input_text, persons_df=persons_df, res_index=res_index)
 
-st.caption(f"Extraction Engine: `{result['engine']}` | Entities Found: **{len(result['entities'])}** | Events: **{len(result['events'])}**")
+st.caption(
+    f"Parser: {result['engine']} · Entities Extracted: {len(result['entities'])} · Crime Events: {len(result['events'])}"
+)
 
-# Legend
-legend_html = " ".join(
-    f'<span style="background:{col}22;border:1px solid {col};color:{col};padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;margin-right:6px;">{lbl}</span>'
+# Clean unboxed typographic entity key
+legend_items = " &nbsp;·&nbsp; ".join(
+    f'<span style="font-size:11.5px;color:#CBD5E1;font-weight:500;">'
+    f'<span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:{col};margin-right:5px;"></span>'
+    f'{lbl}</span>'
     for lbl, col in ENTITY_COLORS.items()
 )
-st.markdown(legend_html, unsafe_allow_html=True)
-st.markdown("<div style='height:8px'></div>", unsafe_allow_html=True)
+st.markdown(f'<div style="margin-bottom:10px;line-height:1.7;">{legend_items}</div>', unsafe_allow_html=True)
 st.markdown(result["highlighted_html"], unsafe_allow_html=True)
+st.markdown("<div style='height:12px'></div>", unsafe_allow_html=True)
 
 c1, c2 = st.columns([1.4, 1.0])
 with c1:
@@ -68,24 +75,24 @@ with c1:
     if not ent_df.empty:
         st.dataframe(
             ent_df[["type", "value", "confidence", "source", "resolved_id", "resolved_name"]],
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
         )
     else:
         st.info("No entities detected in the current text.")
 
 with c2:
-    st.subheader("Detected Crime Events & Links")
+    st.subheader("Crime Events & Entity Links")
     if result["events"]:
-        st.dataframe(pd.DataFrame(result["events"]), use_container_width=True, hide_index=True)
+        st.dataframe(pd.DataFrame(result["events"]), width="stretch", hide_index=True)
     else:
-        st.info("No explicit crime event keywords triggered.")
+        st.info("No explicit crime event triggers detected.")
 
     if result["resolved_links"]:
         st.markdown("**Resolved Entity-to-Person Links**")
-        st.dataframe(pd.DataFrame(result["resolved_links"]), use_container_width=True, hide_index=True)
+        st.dataframe(pd.DataFrame(result["resolved_links"]), width="stretch", hide_index=True)
 
-with st.expander("View Structured Extraction JSON"):
+with st.expander("Structured Extraction Payload (JSON)"):
     st.code(
         json.dumps(
             {
@@ -132,4 +139,4 @@ if st.button("Add Extracted Entities & Report to Unified Graph", type="primary")
         st.session_state["data_version"] = int(st.session_state.get("data_version", 0)) + 1
         st.cache_resource.clear()
         log_audit_event("ADD_EXTRACTED_TO_GRAPH", {"source_id": src_id, "entity_count": len(result["entities"])})
-        st.success(f"Added `{src_id}` ({len(result['entities'])} entities) into SQLite & rebuilt Knowledge Graph!")
+        st.success(f"Added `{src_id}` ({len(result['entities'])} entities) into SQLite & rebuilt Knowledge Graph.")

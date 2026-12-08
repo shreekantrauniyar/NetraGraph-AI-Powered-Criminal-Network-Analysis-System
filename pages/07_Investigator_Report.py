@@ -9,18 +9,21 @@ from modules.db import log_audit_event
 from modules.report_gen import generate_html_report, generate_pdf_report
 from modules.ui_components import get_pipeline, render_page_header
 
-st.set_page_config(page_title="Investigator Report | NetraGraph", page_icon="📄", layout="wide")
-render_page_header("Automated Investigator Dossier & Evidence Report Generator")
+st.set_page_config(page_title="Investigator Report | NetraGraph", page_icon="◆", layout="wide")
+render_page_header(
+    "Investigator Dossier Export",
+    "Compile structured multi-source findings, priority subject rankings, and recommended enforcement actions into PDF or HTML briefs",
+)
 
 pipeline = get_pipeline()
 G = pipeline["G"]
 analytics = pipeline["analytics"]
 
-c1, c2 = st.columns([2, 1])
+c1, c2 = st.columns([2.2, 1.0])
 with c1:
     case_title = st.text_input(
         "Case / Operation Title",
-        value="Operation Netra — Bengaluru-Mangaluru-Mumbai Narcotics & Hawala Syndicate",
+        value="Operation Netra — Bengaluru–Mangaluru–Mumbai Narcotics & Hawala Syndicate",
     )
 with c2:
     top_n = st.slider("Top Suspects to Include", 5, 25, 12)
@@ -48,7 +51,7 @@ def _build_html_dossier(
     return _html.encode("utf-8")
 
 
-b1, b2, _ = st.columns([1, 1, 2])
+b1, b2, _ = st.columns([1.1, 1.1, 2.0])
 with b1:
     st.download_button(
         "Download PDF Case Dossier",
@@ -72,5 +75,6 @@ with b2:
         width="stretch",
     )
 
-st.subheader("Live Dossier Preview")
+st.divider()
+st.subheader("Dossier Live Preview")
 components.html(html_report, height=720, scrolling=True)

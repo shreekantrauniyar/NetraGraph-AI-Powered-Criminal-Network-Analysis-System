@@ -41,15 +41,15 @@ def get_spacy_warning() -> str:
 
 
 ENTITY_COLORS: Dict[str, str] = {
-    "PERSON": "#00D4FF",
-    "ORG": "#A855F7",
-    "LOCATION": "#10B981",
-    "PHONE": "#F59E0B",
-    "VEHICLE": "#EC4899",
-    "BANK_ACCOUNT": "#3B82F6",
-    "UPI_ID": "#06B6D4",
+    "PERSON": "#38BDF8",
+    "ORG": "#A78BFA",
+    "LOCATION": "#34D399",
+    "PHONE": "#FBBF24",
+    "VEHICLE": "#F472B6",
+    "BANK_ACCOUNT": "#60A5FA",
+    "UPI_ID": "#2DD4BF",
     "DATE": "#94A3B8",
-    "EVENT": "#EF4444",
+    "EVENT": "#F87171",
 }
 
 GAZETTEER_LOCATIONS: List[str] = [
@@ -356,16 +356,16 @@ def extract_entities(
             badge = f"{sp['type']} → {sp['resolved_id']}"
         snippet = html.escape(text[sp["start"] : sp["end"]])
         parts.append(
-            f'<span style="background:{color}22;border:1px solid {color};color:#F8FAFC;'
-            f'padding:1px 6px;border-radius:4px;margin:0 1px;display:inline-block;">'
-            f'{snippet} <sup style="color:{color};font-weight:700;font-size:10px;">[{html.escape(badge)}]</sup></span>'
+            f'<span style="background:{color}1A;border-bottom:2px solid {color};color:#F8FAFC;'
+            f'padding:1px 5px;border-radius:3px;margin:0 1px;display:inline-block;">'
+            f'{snippet} <sup style="color:{color};font-weight:600;font-size:10px;letter-spacing:0.03em;">{html.escape(badge)}</sup></span>'
         )
         cursor = sp["end"]
     if cursor < len(text):
         parts.append(html.escape(text[cursor:]))
 
     highlighted_html = (
-        '<div style="line-height:1.85;font-size:15px;background:#0F172A;padding:16px;'
+        '<div style="line-height:1.9;font-size:14.5px;background:#111827;padding:18px 20px;'
         'border-radius:8px;border:1px solid #1E293B;color:#E2E8F0;">'
         + "".join(parts)
         + "</div>"

@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, Tuple
+from typing import Dict, Tuple
 
 import pandas as pd
 import plotly.graph_objects as go
+
+from modules.ui_components import style_plotly_fig
 
 
 CITY_COORDS: Dict[str, Tuple[float, float]] = {
@@ -103,11 +105,15 @@ def create_india_corridor_map(tower_df: pd.DataFrame, fir_geo: pd.DataFrame) -> 
                 marker=dict(
                     size=city_agg["high_risk_pings"].clip(lower=10, upper=45) * 0.8 + 10,
                     color=city_agg["high_risk_pings"],
-                    colorscale="YlOrRd",
+                    colorscale=[
+                        [0.0, "#0284C7"],
+                        [0.5, "#F59E0B"],
+                        [1.0, "#EF4444"],
+                    ],
                     showscale=True,
-                    colorbar=dict(title="High-Risk<br>Pings"),
-                    line=dict(width=1.5, color="#00D4FF"),
-                    opacity=0.88,
+                    colorbar=dict(title="High-Risk<br>Pings", thickness=10, len=0.75, tickfont=dict(size=10, color="#94A3B8")),
+                    line=dict(width=1.5, color="#E2E8F0"),
+                    opacity=0.90,
                 ),
                 name="CDR Tower Clusters",
             )
@@ -124,10 +130,10 @@ def create_india_corridor_map(tower_df: pd.DataFrame, fir_geo: pd.DataFrame) -> 
                 ),
                 hoverinfo="text",
                 marker=dict(
-                    size=10,
+                    size=9,
                     symbol="diamond",
-                    color="#00D4FF",
-                    line=dict(width=1, color="#FFFFFF"),
+                    color="#38BDF8",
+                    line=dict(width=1, color="#F8FAFC"),
                 ),
                 name="FIR Incident Cities",
             )
@@ -138,23 +144,19 @@ def create_india_corridor_map(tower_df: pd.DataFrame, fir_geo: pd.DataFrame) -> 
         center=dict(lat=16.5, lon=77.5),
         projection_scale=4.2,
         showland=True,
-        landcolor="#111827",
+        landcolor="#162032",
         showocean=True,
-        oceancolor="#0A0E17",
+        oceancolor="#0B101B",
         showcountries=True,
         countrycolor="#334155",
         showsubunits=True,
         subunitcolor="#1E293B",
-        bgcolor="#0A0E17",
+        bgcolor="#0B101B",
     )
+    style_plotly_fig(fig, title="Syndicate Corridor & CDR Hotspot Vector Map", height=470, show_legend=True)
     fig.update_layout(
-        title="Pan-India Syndicate Corridor & CDR Hotspot Map (Offline Vector)",
-        paper_bgcolor="#0A0E17",
-        plot_bgcolor="#0A0E17",
-        font=dict(color="#E2E8F0"),
-        height=470,
-        margin=dict(l=10, r=10, t=45, b=10),
-        legend=dict(orientation="h", yanchor="bottom", y=0.01, x=0.01, bgcolor="rgba(17,24,39,0.7)"),
+        margin=dict(l=10, r=10, t=46, b=10),
+        legend=dict(orientation="h", yanchor="bottom", y=0.02, x=0.02, bgcolor="rgba(17,24,39,0.78)"),
     )
     return fig
 
@@ -185,23 +187,22 @@ def create_bengaluru_tower_scatter(tower_df: pd.DataFrame) -> go.Figure:
                 marker=dict(
                     size=blr["high_risk_pings"].clip(lower=10) * 0.45 + 12,
                     color=blr["late_night_pings"],
-                    colorscale="Turbo",
+                    colorscale=[
+                        [0.0, "#1E3A5F"],
+                        [0.45, "#0284C7"],
+                        [0.75, "#F59E0B"],
+                        [1.0, "#EF4444"],
+                    ],
                     showscale=True,
-                    colorbar=dict(title="Late-Night<br>Pings"),
-                    line=dict(width=1.5, color="#F8FAFC"),
+                    colorbar=dict(title="Late-Night<br>Pings", thickness=10, len=0.75, tickfont=dict(size=10, color="#94A3B8")),
+                    line=dict(width=1.2, color="#E2E8F0"),
                 ),
             )
         )
+    style_plotly_fig(fig, title="Bengaluru Metro Cell-Tower Ping Density", height=470, show_legend=False)
     fig.update_layout(
-        title="Bengaluru Metro Cell-Tower Activity & Late-Night Ping Density",
         xaxis_title="Longitude (°E)",
         yaxis_title="Latitude (°N)",
-        paper_bgcolor="#0A0E17",
-        plot_bgcolor="#111827",
-        font=dict(color="#E2E8F0"),
-        height=470,
-        margin=dict(l=20, r=20, t=45, b=30),
-        xaxis=dict(gridcolor="#1E293B", zeroline=False),
-        yaxis=dict(gridcolor="#1E293B", zeroline=False),
+        margin=dict(l=20, r=20, t=46, b=32),
     )
     return fig

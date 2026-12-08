@@ -1,7 +1,8 @@
-"""NetraGraph Command Centre — Main Dashboard (SIH 2026 | PS 26189)."""
+"""NetraGraph Command Overview — Main Intelligence Workbench."""
 
 from __future__ import annotations
 
+import html
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
@@ -9,29 +10,30 @@ import streamlit as st
 
 from modules.db import ensure_database_ready, log_audit_event
 from modules.nl_query import execute_nl_query
-from modules.ui_components import get_pipeline, render_page_header
+from modules.ui_components import get_pipeline, render_page_header, style_plotly_fig
 
 st.set_page_config(
-    page_title="NetraGraph | MHA SIH 2026 PS 26189",
-    page_icon="🕸️",
+    page_title="Command Overview | NetraGraph",
+    page_icon="◆",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
 render_page_header(
-    "AI-Powered Criminal Network Analysis & Financial-Telecom Fusion Command Centre"
+    "Command Overview",
+    "Multi-source telecom, financial, and criminal intelligence fusion across Case OP-NETRA-26",
 )
 
-# Sidebar quick controls
+# Sidebar operations
 with st.sidebar:
-    st.markdown("### Command Controls")
-    if st.button("Load Demo Case (Auto-Highlight Ring)", type="primary", use_container_width=True):
+    st.markdown("### Case Operations")
+    if st.button("Focus Priority Syndicate", type="primary", width="stretch"):
         ensure_database_ready(force_regenerate=False)
         st.session_state["demo_loaded"] = True
-        log_audit_event("LOAD_DEMO_CASE", "Loaded 250-person synthetic dataset with 15-member ring.")
+        log_audit_event("LOAD_DEMO_CASE", "Focused 15-member syndicate ring in Command Overview.")
         st.rerun()
 
-    if st.button("Regenerate Synthetic Dataset", use_container_width=True):
+    if st.button("Reset Case Database", width="stretch"):
         ensure_database_ready(force_regenerate=True)
         st.session_state["data_version"] = int(st.session_state.get("data_version", 0)) + 1
         st.session_state["demo_loaded"] = True
@@ -39,7 +41,7 @@ with st.sidebar:
         st.rerun()
 
     st.divider()
-    st.caption("System Status: 100% Offline Mode | Zero API Keys Required")
+    st.caption("Local SQLite + NetworkX Fusion  ·  Offline Mode")
 
 pipeline = get_pipeline()
 datasets = pipeline["datasets"]
@@ -48,11 +50,10 @@ person_graph = pipeline["person_graph"]
 analytics = pipeline["analytics"]
 suspect_df: pd.DataFrame = analytics["suspect_table"]
 
-# Top Demo Callout Banner & Demo Mode 5-Minute Click Path
 if "demo_loaded" not in st.session_state:
     st.session_state["demo_loaded"] = False
 
-top_col1, top_col2 = st.columns([3, 1])
+top_col1, top_col2 = st.columns([3.4, 1.0])
 with top_col1:
     if st.session_state.get("demo_loaded") and not suspect_df.empty:
         crit_cnt = int((suspect_df["priority"] == "Critical").sum())
@@ -60,69 +61,73 @@ with top_col1:
         top_cluster = int(suspect_df.iloc[0]["community_id"])
         st.success(
             f"Demo Case Active: Highlighting {crit_cnt} Critical and {high_cnt} High-risk actors "
-            f"anchored in Syndicate Cluster #{top_cluster} (Kingpin #1: {suspect_df.iloc[0]['name']})."
+            f"anchored in Syndicate Cluster #{top_cluster} (Primary Hub: {suspect_df.iloc[0]['name']})."
         )
     else:
-        st.info(
-            "Click **Load Demo Case** to activate and highlight the uncovered 15-member drug-trafficking & hawala syndicate."
+        st.markdown(
+            f"""
+            <div class="ng-workspace-bar">
+                <div style="font-size:13.5px;font-weight:600;color:#F8FAFC;">
+                    Operation Netra — Bengaluru–Mangaluru–Mumbai Corridor
+                </div>
+                <div style="font-size:12px;color:#94A3B8;">
+                    {len(datasets['persons']):,} Subjects · {len(datasets['cdr']):,} CDR Records ·
+                    {len(datasets['transactions']):,} Financial Transfers · {len(datasets['fir_reports']):,} Case FIRs
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
         )
 with top_col2:
-    if st.button("Load Demo Case", key="dash_load_demo", type="primary", use_container_width=True):
+    btn_label = "Refresh Ring Focus" if st.session_state.get("demo_loaded") else "Focus Syndicate Ring"
+    if st.button(btn_label, key="dash_load_demo", type="primary", width="stretch"):
         ensure_database_ready(force_regenerate=False)
         st.session_state["demo_loaded"] = True
-        log_audit_event("LOAD_DEMO_CASE", "Activated demo ring highlight from Dashboard.")
+        log_audit_event("LOAD_DEMO_CASE", "Activated syndicate ring highlight from Command Overview.")
         st.rerun()
 
-with st.expander("Demo Mode — 5-Minute Judge Walkthrough Click Path", expanded=True):
-    st.markdown(
-        """
-        1. **0:00 – 0:45 | Dashboard (`app.py`)**: Click **Load Demo Case** above to auto-highlight the 15-member ring in the Top-10 Priority Suspects and Live Alert Feed.
-        2. **0:45 – 1:45 | Entity Extraction (`02_Entity_Extraction`)**: Pick a Hinglish FIR mentioning `"Mohd Irfan"`, vehicle `KA-01-MN-4482`, and Rs. 48,500 transfer; see `P002` alias resolution and click **Add to Graph**.
-        3. **1:45 – 2:45 | Network Explorer (`03_Network_Explorer`)**: Color by **Community (Louvain)**, trace **Shortest Path** (`Vikramjit Singh Gill` ↔ `Farhan Siddiqui`), and export HTML/PNG.
-        4. **2:45 – 3:45 | Pattern & Anomaly Detection (`05_Pattern_Anomaly_Detection`)**: Walk through **Burner Phones (shared IMEIs)**, **Structuring (< Rs. 50k)**, **Circular Money Flows**, and **Isolation Forest ML**.
-        5. **3:45 – 5:00 | 360° Profile, NL Query & Report (`04`, `08`, `07`)**: Inspect `Vikramjit Singh Gill`'s explainable risk breakdown, run `"who is connected to Vikramjit Singh Gill"`, and download the PDF Case Dossier.
-        """
-    )
-
 if suspect_df.empty:
-    st.warning("No records loaded in SQLite. Open Data Ingestion or click Regenerate Synthetic Dataset.")
+    st.warning("No records loaded in SQLite. Open Data Ingestion or click Reset Case Database.")
     st.stop()
+
+st.markdown("<div style='height:8px'></div>", unsafe_allow_html=True)
 
 # KPI Row
 k1, k2, k3, k4, k5 = st.columns(5)
 high_risk_count = int(suspect_df["priority"].isin(["Critical", "High"]).sum())
-k1.metric("Unified Entities", f"{G.number_of_nodes():,}", f"{len(datasets['persons'])} Persons")
-k2.metric("Relationships", f"{G.number_of_edges():,}", f"{person_graph.number_of_edges()} Person Links")
-k3.metric("Detected Clusters", f"{suspect_df['community_id'].nunique()}", "Louvain Modularity")
-k4.metric("High-Risk Suspects", f"{high_risk_count}", "Critical + High")
-k5.metric("Active AI Alerts", f"{len(analytics['alerts'])}", f"{len(analytics['circular_flows'])} Cycles")
+k1.metric("Unified Entities", f"{G.number_of_nodes():,}", f"{len(datasets['persons']):,} Persons", delta_color="off")
+k2.metric("Graph Relationships", f"{G.number_of_edges():,}", f"{person_graph.number_of_edges():,} Person Links", delta_color="off")
+k3.metric("Detected Clusters", f"{suspect_df['community_id'].nunique()}", "Louvain Communities", delta_color="off")
+k4.metric("High-Risk Actors", f"{high_risk_count}", "Critical + High", delta_color="off")
+k5.metric("Active Risk Alerts", f"{len(analytics['alerts'])}", f"{len(analytics['circular_flows'])} Money Cycles", delta_color="off")
 
 # Quick Natural-Language Query Bar
-st.markdown("#### Natural-Language Investigation Query Bar")
-q_col1, q_col2 = st.columns([5, 1])
+st.markdown("##### Intelligence Query")
+q_col1, q_col2 = st.columns([5.2, 1.0])
 with q_col1:
     quick_q = st.text_input(
-        "Ask NetraGraph (offline rule-based parser)",
-        placeholder="e.g. show top 5 key actors | who is connected to Vikramjit Singh Gill | path between Vikramjit Singh Gill and Farhan Siddiqui",
+        "Investigation Query",
+        placeholder="Ask across the graph: show top 5 key actors  ·  who is connected to Vikramjit Singh Gill  ·  show circular flows",
         label_visibility="collapsed",
         key="dash_nl_query",
     )
 with q_col2:
-    run_q = st.button("Run Query", use_container_width=True)
+    run_q = st.button("Analyze", width="stretch")
 
 if run_q and quick_q.strip():
     q_res = execute_nl_query(quick_q, datasets, G, person_graph, analytics)
     st.markdown(q_res["answer"])
     if not q_res["table"].empty:
-        st.dataframe(q_res["table"], use_container_width=True, hide_index=True)
+        st.dataframe(q_res["table"], width="stretch", hide_index=True)
 
 st.divider()
 
 # Top-10 Priority Suspects & Alert Feed
-left_col, right_col = st.columns([1.65, 1.0])
+left_col, right_col = st.columns([1.85, 1.0])
 
 with left_col:
-    st.subheader("Top-10 Priority Suspects (Explainable Risk Ranking)")
+    st.subheader("Priority Suspects")
+    st.caption("Composite risk ranking across graph centrality, telecom anomalies, financial velocity, and FIR history")
     top10 = suspect_df.head(10)[
         [
             "person_id",
@@ -130,45 +135,55 @@ with left_col:
             "city",
             "predicted_role",
             "risk_score",
-            "key_actor_score",
             "priority",
             "community_id",
-            "investigation_lead",
         ]
     ].copy()
     if st.session_state.get("demo_loaded"):
         def _highlight_ring_row(row: pd.Series) -> list[str]:
             if row["priority"] in ("Critical", "High"):
-                return ["background-color: rgba(239, 68, 68, 0.18); color: #F8FAFC;"] * len(row)
-            return ["background-color: rgba(0, 212, 255, 0.10); color: #E2E8F0;"] * len(row)
+                return ["background-color: rgba(239, 68, 68, 0.14); color: #F8FAFC;"] * len(row)
+            return ["background-color: rgba(56, 189, 248, 0.08); color: #E2E8F0;"] * len(row)
         display_top10 = top10.style.apply(_highlight_ring_row, axis=1)
     else:
         display_top10 = top10
 
     st.dataframe(
         display_top10,
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
+        height=440,
         column_config={
-            "risk_score": st.column_config.ProgressColumn("Risk Score", min_value=0, max_value=100, format="%.1f"),
-            "key_actor_score": st.column_config.NumberColumn("Key Actor", format="%.1f"),
-            "community_id": st.column_config.NumberColumn("Cluster", format="%d"),
+            "person_id": st.column_config.TextColumn("ID", width=58),
+            "name": st.column_config.TextColumn("Subject", width=155),
+            "city": st.column_config.TextColumn("City", width=86),
+            "predicted_role": st.column_config.TextColumn("Role", width=145),
+            "risk_score": st.column_config.ProgressColumn("Risk", min_value=0, max_value=100, format="%.1f", width=110),
+            "priority": st.column_config.TextColumn("Tier", width=70),
+            "community_id": st.column_config.NumberColumn("Cluster", format="%d", width=62),
         },
     )
 
 with right_col:
-    st.subheader("Live Intelligence Alert Feed")
-    for al in analytics["alerts"][:7]:
-        css_cls = "ng-alert-card" if al["severity"] == "CRITICAL" else "ng-alert-card ng-alert-high"
+    st.subheader("Intelligence Alert Feed")
+    st.caption(f"Showing top {min(6, len(analytics['alerts']))} automated detections by severity")
+    for al in analytics["alerts"][:6]:
+        is_crit = al["severity"] == "CRITICAL"
+        sev_col = "#F87171" if is_crit else "#FBBF24"
+        sev_label = "Critical" if is_crit else "High"
         st.markdown(
             f"""
-            <div class="{css_cls}">
-                <div style="display:flex;justify-content:space-between;font-weight:700;margin-bottom:4px;">
-                    <span style="color:#F8FAFC;">[{al['severity']}] {al['entity']}</span>
-                    <span style="color:#00D4FF;">{al['score']}</span>
+            <div class="ng-alert-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:8px;">
+                    <div style="font-weight:600;color:#F8FAFC;font-size:13px;">
+                        <span class="ng-sev-dot" style="background:{sev_col};"></span>{html.escape(str(al['entity']))}
+                    </div>
+                    <span class="ng-mono" style="color:{sev_col};font-size:11.5px;font-weight:600;">
+                        {sev_label} · {html.escape(str(al['score']))}
+                    </span>
                 </div>
-                <div style="color:#94A3B8;font-size:11px;margin-bottom:3px;">{al['category']}</div>
-                <div style="color:#E2E8F0;">{al['message']}</div>
+                <div style="color:#64748B;font-size:11px;font-weight:500;margin-bottom:4px;">{html.escape(str(al['category']))}</div>
+                <div style="color:#CBD5E1;font-size:12.5px;line-height:1.45;">{html.escape(str(al['message']))}</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -176,7 +191,7 @@ with right_col:
 
 st.divider()
 
-# Three Plotly Analytical Charts
+# Three Harmonized Analytical Charts
 c1, c2, c3 = st.columns(3)
 
 with c1:
@@ -185,22 +200,31 @@ with c1:
         x="risk_score",
         color="priority",
         nbins=20,
-        title="Population Risk Score Distribution",
+        category_orders={"priority": ["Critical", "High", "Medium", "Low"]},
         color_discrete_map={
             "Critical": "#EF4444",
             "High": "#F59E0B",
-            "Medium": "#00D4FF",
-            "Low": "#475569",
+            "Medium": "#38BDF8",
+            "Low": "#334155",
         },
     )
+    style_plotly_fig(fig_risk, title="Population Risk Score Distribution", height=340)
     fig_risk.update_layout(
-        paper_bgcolor="#0A0E17",
-        plot_bgcolor="#111827",
-        font=dict(color="#E2E8F0"),
-        height=340,
-        margin=dict(l=15, r=15, t=45, b=20),
+        xaxis_title="Composite Risk Score",
+        yaxis_title="Subjects",
+        legend=dict(
+            orientation="v",
+            yanchor="top",
+            y=0.96,
+            xanchor="right",
+            x=0.98,
+            title=None,
+            bgcolor="rgba(17, 24, 39, 0.78)",
+            font=dict(size=10.5),
+        ),
+        bargap=0.08,
     )
-    st.plotly_chart(fig_risk, use_container_width=True)
+    st.plotly_chart(fig_risk, width="stretch")
 
 with c2:
     cdr_df = datasets["cdr"].copy()
@@ -214,22 +238,24 @@ with c2:
         fig_heat = go.Figure(
             data=go.Heatmap(
                 z=piv.values,
-                x=[f"{h:02d}:00" for h in piv.columns],
+                x=[f"{h:02d}" for h in piv.columns],
                 y=piv.index.tolist(),
-                colorscale="Viridis",
+                xgap=1,
+                ygap=1,
+                colorscale=[
+                    [0.0, "#0F172A"],
+                    [0.35, "#1E3A5F"],
+                    [0.70, "#0284C7"],
+                    [1.0, "#38BDF8"],
+                ],
+                colorbar=dict(thickness=10, len=0.85, tickfont=dict(size=10, color="#94A3B8")),
             )
         )
     else:
         fig_heat = go.Figure()
-    fig_heat.update_layout(
-        title="CDR Call Activity Heatmap (Day × Hour IST)",
-        paper_bgcolor="#0A0E17",
-        plot_bgcolor="#111827",
-        font=dict(color="#E2E8F0"),
-        height=340,
-        margin=dict(l=15, r=15, t=45, b=20),
-    )
-    st.plotly_chart(fig_heat, use_container_width=True)
+    style_plotly_fig(fig_heat, title="CDR Activity Heatmap (Day × Hour IST)", height=340, show_legend=False)
+    fig_heat.update_layout(xaxis_title="Hour (IST)", yaxis_title=None)
+    st.plotly_chart(fig_heat, width="stretch")
 
 with c3:
     firs_df = datasets["fir_reports"]
@@ -241,17 +267,15 @@ with c3:
             x="event_type",
             y="count",
             color="count",
-            title="FIR Case & Crime Event Breakdown",
-            color_continuous_scale="Teal",
+            color_continuous_scale=[
+                [0.0, "#1E3A5F"],
+                [0.5, "#0284C7"],
+                [1.0, "#38BDF8"],
+            ],
         )
+        fig_ev.update_coloraxes(showscale=False)
     else:
         fig_ev = go.Figure()
-    fig_ev.update_layout(
-        paper_bgcolor="#0A0E17",
-        plot_bgcolor="#111827",
-        font=dict(color="#E2E8F0"),
-        height=340,
-        margin=dict(l=15, r=15, t=45, b=20),
-        showlegend=False,
-    )
-    st.plotly_chart(fig_ev, use_container_width=True)
+    style_plotly_fig(fig_ev, title="FIR Case Event Distribution", height=340, show_legend=False)
+    fig_ev.update_layout(xaxis_title=None, yaxis_title="FIR Count")
+    st.plotly_chart(fig_ev, width="stretch")

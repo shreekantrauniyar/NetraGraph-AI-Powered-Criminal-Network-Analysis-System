@@ -23,31 +23,34 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 <meta charset="utf-8" />
 <title>NetraGraph Investigation Dossier - {{ case_title }}</title>
 <style>
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #0A0E17; color: #E2E8F0; margin: 0; padding: 32px; }
-  .container { max-width: 1020px; margin: auto; background: #111827; border: 1px solid #1E293B; border-radius: 12px; padding: 32px; }
-  .banner { background: #0F172A; border-left: 4px solid #00D4FF; padding: 14px 18px; margin-bottom: 24px; }
-  h1, h2 { color: #00D4FF; margin-top: 24px; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #0B101B; color: #E2E8F0; margin: 0; padding: 28px; }
+  .container { max-width: 1020px; margin: auto; background: #111827; border: 1px solid #1E293B; border-radius: 10px; padding: 30px; }
+  .banner { background: #162032; border: 1px solid #1E293B; border-radius: 8px; padding: 14px 18px; margin-bottom: 22px; }
+  .eyebrow { font-size: 11px; letter-spacing: 0.09em; text-transform: uppercase; color: #38BDF8; font-weight: 600; margin-bottom: 4px; }
+  h1, h2 { color: #F8FAFC; margin-top: 24px; }
+  h1 { font-size: 22px; margin-top: 8px; }
+  h2 { font-size: 16px; border-bottom: 1px solid #1E293B; padding-bottom: 6px; }
   .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 16px 0 24px; }
   .kpi { background: #0F172A; border: 1px solid #1E293B; border-radius: 8px; padding: 14px; text-align: center; }
-  .kpi .val { font-size: 24px; font-weight: 700; color: #38BDF8; }
-  .kpi .lbl { font-size: 12px; color: #94A3B8; text-transform: uppercase; }
-  table { width: 100%; border-collapse: collapse; margin: 12px 0 24px; font-size: 13px; }
+  .kpi .val { font-size: 22px; font-weight: 700; color: #F8FAFC; font-variant-numeric: tabular-nums; }
+  .kpi .lbl { font-size: 11px; color: #94A3B8; text-transform: uppercase; margin-top: 2px; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 24px; font-size: 13px; font-variant-numeric: tabular-nums; }
   th, td { border: 1px solid #1E293B; padding: 8px 10px; text-align: left; }
-  th { background: #0F172A; color: #38BDF8; }
-  .badge { padding: 2px 8px; border-radius: 4px; font-weight: 700; font-size: 11px; }
-  .Critical { background: #7F1D1D; color: #FCA5A5; }
-  .High { background: #78350F; color: #FCD34D; }
-  .footer { margin-top: 32px; font-size: 12px; color: #94A3B8; border-top: 1px solid #1E293B; padding-top: 16px; }
+  th { background: #0F172A; color: #94A3B8; font-weight: 600; font-size: 12px; }
+  .tier { font-weight: 600; font-size: 12px; }
+  .Critical { color: #F87171; }
+  .High { color: #FBBF24; }
+  .footer { margin-top: 32px; font-size: 12px; color: #64748B; border-top: 1px solid #1E293B; padding-top: 16px; }
 </style>
 </head>
 <body>
 <div class="container">
   <div class="banner">
-    <strong>MINISTRY OF HOME AFFAIRS | SMART INDIA HACKATHON 2026 | PS 26189</strong><br/>
-    <span>NetraGraph Intelligence Dossier — Generated {{ generated_at }} | <strong>100% SYNTHETIC DATA</strong></span>
+    <div class="eyebrow">NetraGraph Intelligence Workbench · Case File OP-NETRA-26</div>
+    <span style="color:#94A3B8;font-size:13px;">Automated Multi-Source Intelligence Dossier — Generated {{ generated_at }}</span>
   </div>
   <h1>{{ case_title }}</h1>
-  <p>{{ executive_summary }}</p>
+  <p style="color:#CBD5E1;line-height:1.55;">{{ executive_summary }}</p>
 
   <div class="kpis">
     <div class="kpi"><div class="val">{{ kpis.entities }}</div><div class="lbl">Graph Entities</div></div>
@@ -68,7 +71,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         <td><strong>{{ row.name }}</strong></td>
         <td>{{ row.predicted_role }}</td>
         <td>{{ row.risk_score }}/100</td>
-        <td><span class="badge {{ row.priority }}">{{ row.priority }}</span></td>
+        <td><span class="tier {{ row.priority }}">{{ row.priority }}</span></td>
         <td>{{ row.investigation_lead }}</td>
       </tr>
     {% endfor %}
@@ -192,7 +195,7 @@ def generate_pdf_report(
     elements = [
         Paragraph(f"NetraGraph Case Dossier: {xml_escape(case_title)}", title_style),
         Paragraph(
-            f"<b>MHA | SIH 2026 | PS 26189 | SYNTHETIC DATA ONLY</b> &nbsp;|&nbsp; "
+            f"<b>NetraGraph Intelligence Workbench · Case File OP-NETRA-26</b> &nbsp;|&nbsp; "
             f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
             body_style,
         ),

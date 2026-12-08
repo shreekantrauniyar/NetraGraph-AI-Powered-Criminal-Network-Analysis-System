@@ -1,12 +1,14 @@
-"""Shared Streamlit UI styling, caching pipeline, and PyVis interactive graph builder."""
+"""Shared Streamlit UI styling, chart theming, caching pipeline, and PyVis graph builder."""
 
 from __future__ import annotations
 
+import html
 import re
-from typing import Any, Dict, Iterable, Optional, Tuple
+from typing import Any, Dict, Iterable, Optional
 
 import networkx as nx
 import pandas as pd
+import plotly.graph_objects as go
 import streamlit as st
 from pyvis.network import Network
 
@@ -16,91 +18,412 @@ from modules.graph_builder import NODE_COLORS, build_knowledge_graph
 
 
 COMMUNITY_PALETTE = [
-    "#00D4FF", "#F59E0B", "#EF4444", "#10B981", "#A855F7",
-    "#EC4899", "#3B82F6", "#84CC16", "#F97316", "#14B8A6",
+    "#38BDF8", "#F59E0B", "#EF4444", "#10B981", "#A78BFA",
+    "#F472B6", "#60A5FA", "#A3E635", "#FB923C", "#2DD4BF",
 ]
+
+UI_FONT_STACK = (
+    '"Plus Jakarta Sans", "Manrope", "SF Pro Display", -apple-system, '
+    'BlinkMacSystemFont, "Segoe UI", sans-serif'
+)
+MONO_FONT_STACK = (
+    '"JetBrains Mono", "IBM Plex Mono", "SFMono-Regular", Consolas, monospace'
+)
 
 
 def inject_command_centre_css() -> None:
-    """Apply dark tactical command-centre styling across all pages."""
+    """Apply a cohesive obsidian-and-slate intelligence workstation theme across all pages."""
     st.markdown(
-        """
+        f"""
         <style>
-        .stApp {
-            background-color: #0A0E17;
-            color: #E2E8F0;
-        }
-        [data-testid="stSidebar"] {
-            background-color: #0F172A;
-            border-right: 1px solid #1E293B;
-        }
-        .ng-header {
-            background: linear-gradient(90deg, #0F172A 0%, #111827 65%, #0C2340 100%);
-            border: 1px solid #1E293B;
-            border-left: 4px solid #00D4FF;
+        :root {{
+            --ng-bg: #0B101B;
+            --ng-surface: #111827;
+            --ng-surface-2: #162032;
+            --ng-border: #1E293B;
+            --ng-border-strong: #334155;
+            --ng-text: #F1F5F9;
+            --ng-text-muted: #94A3B8;
+            --ng-text-dim: #64748B;
+            --ng-accent: #38BDF8;
+            --ng-critical: #EF4444;
+            --ng-high: #F59E0B;
+            --ng-ok: #10B981;
+        }}
+
+        html, body, [class*="css"] {{
+            font-family: {UI_FONT_STACK};
+            letter-spacing: 0.008em;
+        }}
+
+        .stApp {{
+            background-color: var(--ng-bg);
+            color: var(--ng-text);
+        }}
+
+        /* Subtle top toolbar cleanup — remove prototype Deploy button & menu chrome */
+        [data-testid="stToolbar"] [data-testid="stAppDeployButton"],
+        [data-testid="stToolbar"] [data-testid="stDeployButton"],
+        [data-testid="stToolbar"] [data-testid="stMainMenu"],
+        .stAppDeployButton,
+        #MainMenu,
+        footer {{
+            display: none !important;
+        }}
+        header[data-testid="stHeader"] {{
+            background: rgba(11, 16, 27, 0.72) !important;
+            backdrop-filter: blur(8px);
+        }}
+
+        /* Main container spacing */
+        .block-container {{
+            padding-top: 3.1rem !important;
+            padding-bottom: 2.5rem !important;
+            max-width: 1520px;
+        }}
+
+        /* Sidebar architecture & navigation polish */
+        [data-testid="stSidebar"] {{
+            background-color: #0D1422;
+            border-right: 1px solid var(--ng-border);
+        }}
+        [data-testid="stSidebar"]::before {{
+            content: "NETRAGRAPH";
+            display: block;
+            font-family: {MONO_FONT_STACK};
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            color: #F8FAFC;
+            padding: 18px 20px 4px 20px;
+        }}
+        [data-testid="stSidebarNav"] {{
+            padding-top: 8px;
+        }}
+        [data-testid="stSidebarNav"] ul {{
+            padding: 0 10px;
+        }}
+        a[data-testid="stSidebarNavLink"] {{
+            border-radius: 6px;
+            margin-bottom: 2px;
+            padding: 6px 10px !important;
+            transition: background-color 140ms ease, color 140ms ease;
+        }}
+        a[data-testid="stSidebarNavLink"]:hover {{
+            background-color: rgba(56, 189, 248, 0.08);
+        }}
+        a[data-testid="stSidebarNavLink"][aria-current="page"] {{
+            background-color: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+        }}
+        a[data-testid="stSidebarNavLink"] span,
+        a[data-testid="stSidebarNavLink"] p {{
+            font-size: 13.5px !important;
+            font-weight: 500;
+            color: #CBD5E1;
+        }}
+        a[data-testid="stSidebarNavLink"][aria-current="page"] span,
+        a[data-testid="stSidebarNavLink"][aria-current="page"] p {{
+            color: #F8FAFC !important;
+            font-weight: 600 !important;
+        }}
+        /* Rename the root 'app' nav label cleanly */
+        [data-testid="stSidebarNav"] li:first-child a[data-testid="stSidebarNavLink"] p {{
+            font-size: 0 !important;
+            line-height: normal !important;
+        }}
+        [data-testid="stSidebarNav"] li:first-child a[data-testid="stSidebarNavLink"] p::after {{
+            content: "Command Overview";
+            font-size: 13.5px !important;
+            color: inherit !important;
+        }}
+
+        /* Multiselect chips — muted obsidian steel instead of bright cyan */
+        [data-baseweb="tag"] {{
+            background-color: #162032 !important;
+            border: 1px solid #334155 !important;
+            color: #E2E8F0 !important;
+            border-radius: 5px !important;
+        }}
+        [data-baseweb="tag"] span {{
+            color: #E2E8F0 !important;
+            font-size: 12px !important;
+        }}
+        [data-baseweb="tag"] svg {{
+            fill: #94A3B8 !important;
+        }}
+
+        /* Page header */
+        .ng-header {{
+            background: var(--ng-surface);
+            border: 1px solid var(--ng-border);
             border-radius: 8px;
-            padding: 12px 18px;
-            margin-bottom: 16px;
+            padding: 16px 20px;
+            margin-bottom: 18px;
             display: flex;
             justify-content: space-between;
-            align-items: center;
-        }
-        .ng-title {
-            font-size: 20px;
-            font-weight: 700;
-            color: #F8FAFC;
-            letter-spacing: 0.3px;
-        }
-        .ng-badge {
-            background: #7F1D1D;
-            color: #FECACA;
-            border: 1px solid #EF4444;
-            padding: 4px 10px;
-            border-radius: 4px;
+            align-items: flex-end;
+            gap: 16px;
+            flex-wrap: wrap;
+        }}
+        .ng-eyebrow {{
+            font-family: {MONO_FONT_STACK};
             font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 0.5px;
-        }
-        div[data-testid="metric-container"] {
-            background-color: #111827;
-            border: 1px solid #1E293B;
+            font-weight: 600;
+            letter-spacing: 0.09em;
+            text-transform: uppercase;
+            color: var(--ng-accent);
+            margin-bottom: 4px;
+        }}
+        .ng-title {{
+            font-size: 21px;
+            font-weight: 600;
+            color: #F8FAFC;
+            letter-spacing: -0.015em;
+            line-height: 1.25;
+        }}
+        .ng-subtitle {{
+            color: var(--ng-text-muted);
+            font-size: 13px;
+            margin-top: 3px;
+            line-height: 1.4;
+        }}
+        .ng-status-meta {{
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: {MONO_FONT_STACK};
+            font-size: 11.5px;
+            color: var(--ng-text-muted);
+            white-space: nowrap;
+        }}
+        .ng-status-dot {{
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: var(--ng-ok);
+            margin-right: 5px;
+        }}
+
+        /* Headings */
+        h2, h3, h4, .stSubheader {{
+            letter-spacing: -0.01em;
+            color: #F8FAFC;
+        }}
+
+        /* KPI metric cards — clean hairline border & tabular numbers */
+        div[data-testid="metric-container"],
+        div[data-testid="stMetric"] {{
+            background-color: var(--ng-surface);
+            border: 1px solid var(--ng-border);
+            border-radius: 8px;
+            padding: 14px 16px;
+        }}
+        [data-testid="stMetricLabel"] p {{
+            font-size: 12px !important;
+            font-weight: 500 !important;
+            color: var(--ng-text-muted) !important;
+            letter-spacing: 0.02em;
+        }}
+        [data-testid="stMetricValue"] {{
+            font-variant-numeric: tabular-nums;
+            font-weight: 700 !important;
+            letter-spacing: -0.02em;
+            color: #F8FAFC !important;
+        }}
+        [data-testid="stMetricDelta"] {{
+            font-variant-numeric: tabular-nums;
+            font-size: 12px !important;
+            color: var(--ng-text-muted) !important;
+        }}
+        [data-testid="stMetricDelta"] svg {{
+            display: none !important;
+        }}
+        [data-testid="stMetricDelta"] > div {{
+            background-color: transparent !important;
+            padding: 0 !important;
+            color: var(--ng-text-muted) !important;
+        }}
+
+        /* Alert feed rows — crisp hairline framing without heavy left bars */
+        .ng-alert-card {{
+            background: var(--ng-surface);
+            border: 1px solid var(--ng-border);
+            border-radius: 8px;
+            padding: 11px 14px;
+            margin-bottom: 8px;
+            font-size: 12.5px;
+            transition: border-color 140ms ease, background-color 140ms ease;
+        }}
+        .ng-alert-card:hover {{
+            border-color: var(--ng-border-strong);
+            background: var(--ng-surface-2);
+        }}
+        .ng-sev-dot {{
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            margin-right: 6px;
+            vertical-align: middle;
+        }}
+        .ng-mono {{
+            font-family: {MONO_FONT_STACK};
+            font-variant-numeric: tabular-nums;
+        }}
+
+        /* Case Workspace Strip */
+        .ng-workspace-bar {{
+            background: var(--ng-surface);
+            border: 1px solid var(--ng-border);
             border-radius: 8px;
             padding: 12px 16px;
-        }
-        .ng-alert-card {
-            background: #111827;
-            border: 1px solid #1E293B;
-            border-left: 4px solid #EF4444;
-            border-radius: 6px;
-            padding: 10px 14px;
-            margin-bottom: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }}
+
+        /* Buttons */
+        .stButton > button, .stDownloadButton > button {{
+            border-radius: 6px !important;
+            font-weight: 500 !important;
+            font-size: 13px !important;
+            transition: all 140ms ease !important;
+        }}
+        .stButton > button[kind="secondary"],
+        .stDownloadButton > button[kind="secondary"] {{
+            background-color: var(--ng-surface) !important;
+            border: 1px solid var(--ng-border-strong) !important;
+            color: var(--ng-text) !important;
+        }}
+        .stButton > button[kind="secondary"]:hover,
+        .stDownloadButton > button[kind="secondary"]:hover {{
+            border-color: var(--ng-accent) !important;
+            color: #F8FAFC !important;
+        }}
+        .stButton > button[kind="primary"],
+        .stDownloadButton > button[kind="primary"] {{
+            background-color: #0284C7 !important;
+            border: 1px solid #0EA5E9 !important;
+            color: #F8FAFC !important;
+        }}
+        .stButton > button[kind="primary"]:hover,
+        .stDownloadButton > button[kind="primary"]:hover {{
+            background-color: #0EA5E9 !important;
+        }}
+
+        /* Tabs */
+        .stTabs [data-baseweb="tab-list"] {{
+            gap: 6px;
+            border-bottom: 1px solid var(--ng-border);
+            padding-bottom: 0;
+        }}
+        .stTabs [data-baseweb="tab"] {{
+            background: transparent !important;
+            border-radius: 6px 6px 0 0;
+            padding: 8px 14px;
+            color: var(--ng-text-muted);
             font-size: 13px;
-        }
-        .ng-alert-high {
-            border-left-color: #F59E0B;
-        }
+            font-weight: 500;
+        }}
+        .stTabs [aria-selected="true"] {{
+            color: #F8FAFC !important;
+            font-weight: 600 !important;
+        }}
+
+        /* Dataframes & Inputs */
+        [data-testid="stDataFrame"] {{
+            border: 1px solid var(--ng-border);
+            border-radius: 8px;
+            overflow: hidden;
+            font-variant-numeric: tabular-nums;
+        }}
+        [data-testid="stExpander"] {{
+            background-color: var(--ng-surface);
+            border: 1px solid var(--ng-border) !important;
+            border-radius: 8px !important;
+        }}
+        hr {{
+            border-color: var(--ng-border) !important;
+            margin: 1.25rem 0 !important;
+        }}
         </style>
         """,
         unsafe_allow_html=True,
     )
 
 
-def render_page_header(subtitle: str = "") -> None:
-    """Render the mandatory NetraGraph command-centre banner."""
+def render_page_header(
+    title: str = "NetraGraph",
+    subtitle: str = "",
+    eyebrow: str = "NETRAGRAPH WORKBENCH  ·  CASE FILE OP-NETRA-26",
+) -> None:
+    """Render a clean intelligence workstation page header."""
     inject_command_centre_css()
-    sub_html = f'<div style="color:#94A3B8;font-size:12px;margin-top:2px;">{subtitle}</div>' if subtitle else ""
+    safe_title = html.escape(title)
+    safe_eyebrow = html.escape(eyebrow)
+    sub_html = f'<div class="ng-subtitle">{html.escape(subtitle)}</div>' if subtitle else ""
     st.markdown(
         f"""
         <div class="ng-header">
             <div>
-                <div class="ng-title">NetraGraph – MHA | SIH 2026 | PS 26189 | SYNTHETIC DATA</div>
+                <div class="ng-eyebrow">{safe_eyebrow}</div>
+                <div class="ng-title">{safe_title}</div>
                 {sub_html}
             </div>
-            <div class="ng-badge">DEMO • SYNTHETIC RECORDS ONLY</div>
+            <div class="ng-status-meta">
+                <span><span class="ng-status-dot"></span>Offline Local Engine</span>
+                <span>·</span>
+                <span>SQLite + Graph Fusion</span>
+            </div>
         </div>
         """,
         unsafe_allow_html=True,
     )
+
+
+def style_plotly_fig(
+    fig: go.Figure,
+    title: Optional[str] = None,
+    height: int = 340,
+    show_legend: bool = True,
+) -> go.Figure:
+    """Apply consistent obsidian workstation styling to Plotly figures."""
+    layout_kwargs: Dict[str, Any] = dict(
+        paper_bgcolor="#111827",
+        plot_bgcolor="#0F172A",
+        font=dict(family=UI_FONT_STACK, color="#CBD5E1", size=12),
+        height=height,
+        margin=dict(l=18, r=18, t=46 if title else 24, b=24),
+        showlegend=show_legend,
+        hoverlabel=dict(
+            bgcolor="#0B101B",
+            bordercolor="#334155",
+            font=dict(family=UI_FONT_STACK, color="#F8FAFC", size=12),
+        ),
+        xaxis=dict(
+            gridcolor="rgba(148, 163, 184, 0.10)",
+            zerolinecolor="rgba(148, 163, 184, 0.16)",
+            tickfont=dict(color="#94A3B8", size=11),
+            title_font=dict(color="#94A3B8", size=11),
+        ),
+        yaxis=dict(
+            gridcolor="rgba(148, 163, 184, 0.10)",
+            zerolinecolor="rgba(148, 163, 184, 0.16)",
+            tickfont=dict(color="#94A3B8", size=11),
+            title_font=dict(color="#94A3B8", size=11),
+        ),
+    )
+    if title:
+        layout_kwargs["title"] = dict(
+            text=title,
+            font=dict(size=14, color="#F1F5F9", family=UI_FONT_STACK),
+            x=0.02,
+            xanchor="left",
+        )
+    fig.update_layout(**layout_kwargs)
+    return fig
 
 
 @st.cache_resource(show_spinner="Building unified intelligence graph & running AI detectors...")
@@ -151,7 +474,7 @@ def build_pyvis_html(
         net = Network(
             height=height,
             width="100%",
-            bgcolor="#0A0E17",
+            bgcolor="#0B101B",
             font_color="#E2E8F0",
             directed=True,
             notebook=False,
@@ -161,7 +484,7 @@ def build_pyvis_html(
         net = Network(
             height=height,
             width="100%",
-            bgcolor="#0A0E17",
+            bgcolor="#0B101B",
             font_color="#E2E8F0",
             directed=True,
             notebook=False,
@@ -207,13 +530,13 @@ def build_pyvis_html(
         if color_by == "Community (Louvain)" and ntype == "Person" and comm >= 0:
             color = COMMUNITY_PALETTE[comm % len(COMMUNITY_PALETTE)]
         elif color_by == "Risk Priority" and ntype == "Person":
-            color = "#EF4444" if risk >= 70 else ("#F59E0B" if risk >= 50 else ("#00D4FF" if risk >= 30 else "#475569"))
+            color = "#EF4444" if risk >= 70 else ("#F59E0B" if risk >= 50 else ("#38BDF8" if risk >= 30 else "#475569"))
         else:
             color = NODE_COLORS.get(ntype, "#94A3B8")
 
         size = float(14 + (kas * 0.32)) if ntype == "Person" else 13.0
         border_w = 4 if nid_str in highlight_set else 1.5
-        border_col = "#FACC15" if nid_str in highlight_set else "#F8FAFC"
+        border_col = "#FACC15" if nid_str in highlight_set else "#E2E8F0"
 
         title = (
             f"{label} ({nid_str})\n"
@@ -236,7 +559,7 @@ def build_pyvis_html(
         "MENTIONED_IN": "#F97316",
         "OWNS": "#64748B",
         "SEEN_AT": "#34D399",
-        "ASSOCIATED_WITH": "#A855F7",
+        "ASSOCIATED_WITH": "#A78BFA",
         "CO_ACCUSED": "#EF4444",
     }
 
@@ -255,18 +578,16 @@ def build_pyvis_html(
         )
 
     raw_html = net.generate_html()
-    # Strip external CDN Bootstrap/script/link tags from PyVis template so 100% offline works cleanly
     raw_html = re.sub(r'<link[^>]+href=["\']https?://[^"\']+["\'][^>]*/?>', "", raw_html, flags=re.I)
     raw_html = re.sub(r'<script[^>]+src=["\']https?://[^"\']+["\'][^>]*>\s*</script>', "", raw_html, flags=re.I)
-    # Inject dark container polish + PNG snapshot button + fast stabilization fit
     export_bar = """
     <style>
-      body, .card { background: #0A0E17 !important; border: none !important; margin: 0 !important; padding: 0 !important; }
+      body, .card { background: #0B101B !important; border: none !important; margin: 0 !important; padding: 0 !important; }
       #mynetwork { border: 1px solid #1E293B !important; border-radius: 8px; }
     </style>
-    <div style="position:fixed;top:10px;right:14px;z-index:9999;">
-      <button onclick="downloadGraphPng()" style="background:#0F172A;color:#00D4FF;border:1px solid #00D4FF;padding:6px 12px;border-radius:6px;cursor:pointer;font-weight:600;font-size:12px;">
-        Export Canvas PNG
+    <div style="position:fixed;top:12px;right:14px;z-index:9999;">
+      <button onclick="downloadGraphPng()" style="background:#111827;color:#E2E8F0;border:1px solid #334155;padding:6px 12px;border-radius:6px;cursor:pointer;font-weight:500;font-size:12px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
+        Export PNG
       </button>
     </div>
     <script>

@@ -1,4 +1,4 @@
-"""About, Architecture, Benchmark Metrics, Ethics & Future Scope Page."""
+"""System Architecture, Evaluation Benchmarks, Governance & Audit Log Page."""
 
 from __future__ import annotations
 
@@ -8,87 +8,109 @@ from modules.analytics import evaluate_ring_detection
 from modules.db import get_ground_truth_ring, load_table
 from modules.ui_components import get_pipeline, render_page_header
 
-st.set_page_config(page_title="About & Architecture | NetraGraph", page_icon="🏛️", layout="wide")
-render_page_header("System Architecture, Detection Benchmarks, Governance & Future Scope")
+st.set_page_config(page_title="Architecture & Governance | NetraGraph", page_icon="◆", layout="wide")
+render_page_header(
+    "System Architecture & Governance",
+    "End-to-end fusion pipeline, detection benchmark evaluation, human-in-the-loop controls, and immutable audit log",
+)
 
 pipeline = get_pipeline()
 suspect_df = pipeline["analytics"]["suspect_table"]
 gt_ring = get_ground_truth_ring()
 metrics = evaluate_ring_detection(suspect_df, gt_ring, risk_threshold=30.0)
 
-st.subheader("1. Automated Planted-Ring Detection Benchmark (250 Persons, 15-Member Ring)")
+st.subheader("Detection Benchmark Performance")
+st.caption("Evaluated against the 15-member planted multi-channel syndicate inside the 250-subject baseline corpus")
 b1, b2, b3, b4 = st.columns(4)
-b1.metric("Ring Recall", f"{metrics['recall']}%", f"{metrics['true_positives']} / {metrics['total_ring']} Ring Members")
-b2.metric("Precision", f"{metrics['precision']}%", f"False Positives: {metrics['false_positives']}")
-b3.metric("F1-Score", f"{metrics['f1']}%", "Threshold >= 30 or IsoForest")
-b4.metric("Top-15 Ranking Recall", f"{metrics['top_15_recall']}%", "Planted Ring in Top 15")
+b1.metric("Ring Recall", f"{metrics['recall']}%", f"{metrics['true_positives']} / {metrics['total_ring']} Ring Members", delta_color="off")
+b2.metric("Precision", f"{metrics['precision']}%", f"False Positives: {metrics['false_positives']}", delta_color="off")
+b3.metric("F1-Score", f"{metrics['f1']}%", "Threshold >= 30 or ML Outlier", delta_color="off")
+b4.metric("Top-15 Ranking Recall", f"{metrics['top_15_recall']}%", "Ring Concentration in Top 15", delta_color="off")
 
 st.divider()
 
-st.subheader("2. System Architecture & Data-to-Intelligence Pipeline")
+st.subheader("Data-to-Intelligence Fusion Architecture")
 st.markdown(
     """
-    ```
-    +-------------------------------------------------------------------------+
-    |  MULTI-SOURCE INGESTION (CSV / TXT / PDF / SQLite: data/netragraph.db)  |
-    |  [CDR Logs]  [UPI/Bank Txns]  [FIRs/Hinglish]  [Social]  [Prior Cases]  |
-    +------------------------------------+------------------------------------+
-                                         |
-                                         v
-    +-------------------------------------------------------------------------+
-    |  OFFLINE NLP & ENTITY RESOLUTION (modules/extraction.py)                |
-    |  spaCy + Regex + Indian Gazetteers + RapidFuzz Alias Merging            |
-    |  (e.g., "Mohd Irfan" <-> "Mohammed Irfan Khan" <-> Phone <-> Account)   |
-    +------------------------------------+------------------------------------+
-                                         |
-                                         v
-    +-------------------------------------------------------------------------+
-    |  UNIFIED KNOWLEDGE GRAPH (modules/graph_builder.py)                     |
-    |  NetworkX MultiDiGraph (8 Node Types, 7 Edge Types) + Person Projection |
-    +------------------------------------+------------------------------------+
-                                         |
-                                         v
-    +-------------------------------------------------------------------------+
-    |  AI ANALYTICS & ANOMALY ENGINE (modules/analytics.py)                   |
-    |  Centrality | Louvain | Adamic-Adar | 7 Detectors | Isolation Forest    |
-    |  Explainable 0-100 Risk Breakdown + Plain-English Investigation Leads   |
-    +------------------------------------+------------------------------------+
-                                         |
-                                         v
-    +-------------------------------------------------------------------------+
-    |  COMMAND CENTRE UI & REPORTS (Streamlit + PyVis + Plotly + ReportLab)   |
-    +-------------------------------------------------------------------------+
-    ```
-    """
+    <style>
+      .ng-arch-grid {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 12px;
+        margin: 10px 0 18px 0;
+      }
+      @media (max-width: 1120px) {
+        .ng-arch-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+    </style>
+    <div class="ng-arch-grid">
+      <div style="background:#111827;border:1px solid #1E293B;border-radius:8px;padding:16px;">
+        <div class="ng-mono" style="font-size:11px;color:#38BDF8;font-weight:600;margin-bottom:6px;">01 · INGESTION</div>
+        <div style="font-size:14px;font-weight:600;color:#F8FAFC;margin-bottom:6px;">Multi-Source Evidence Store</div>
+        <div style="font-size:12px;color:#94A3B8;line-height:1.5;">
+          Normalizes CDR logs, UPI/bank ledgers, FIR narratives, social telemetry, and criminal history into SQLite (<span class="ng-mono">netragraph.db</span>).
+        </div>
+      </div>
+      <div style="background:#111827;border:1px solid #1E293B;border-radius:8px;padding:16px;">
+        <div class="ng-mono" style="font-size:11px;color:#38BDF8;font-weight:600;margin-bottom:6px;">02 · RESOLUTION</div>
+        <div style="font-size:14px;font-weight:600;color:#F8FAFC;margin-bottom:6px;">Offline NLP & Alias Merging</div>
+        <div style="font-size:12px;color:#94A3B8;line-height:1.5;">
+          Combines regex extractors, gazetteers, optional spaCy NER, and RapidFuzz matching to merge aliases, phones, vehicles, and UPI IDs.
+        </div>
+      </div>
+      <div style="background:#111827;border:1px solid #1E293B;border-radius:8px;padding:16px;">
+        <div class="ng-mono" style="font-size:11px;color:#38BDF8;font-weight:600;margin-bottom:6px;">03 · FUSION GRAPH</div>
+        <div style="font-size:14px;font-weight:600;color:#F8FAFC;margin-bottom:6px;">Knowledge Graph Engine</div>
+        <div style="font-size:12px;color:#94A3B8;line-height:1.5;">
+          Builds an 8-type NetworkX <span class="ng-mono">MultiDiGraph</span> and weighted person-projection graph with temporal window filtering.
+        </div>
+      </div>
+      <div style="background:#111827;border:1px solid #1E293B;border-radius:8px;padding:16px;">
+        <div class="ng-mono" style="font-size:11px;color:#38BDF8;font-weight:600;margin-bottom:6px;">04 · SCORING & ML</div>
+        <div style="font-size:14px;font-weight:600;color:#F8FAFC;margin-bottom:6px;">Detectors & Risk Engine</div>
+        <div style="font-size:12px;color:#94A3B8;line-height:1.5;">
+          Runs Louvain clustering, Adamic-Adar link prediction, 6 rule-based crime detectors, and a 12-feature Isolation Forest model.
+        </div>
+      </div>
+      <div style="background:#111827;border:1px solid #1E293B;border-radius:8px;padding:16px;">
+        <div class="ng-mono" style="font-size:11px;color:#38BDF8;font-weight:600;margin-bottom:6px;">05 · WORKBENCH</div>
+        <div style="font-size:14px;font-weight:600;color:#F8FAFC;margin-bottom:6px;">Command & Dossier Output</div>
+        <div style="font-size:12px;color:#94A3B8;line-height:1.5;">
+          Delivers interactive PyVis link graphs, corridor heatmaps, deterministic NL search, and printable PDF/HTML case briefs.
+        </div>
+      </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
 )
 
 c1, c2 = st.columns(2)
 with c1:
-    st.subheader("3. Responsible AI, Governance & Ethics")
+    st.subheader("Governance & Explainability")
     st.markdown(
         """
-        - **Human-in-the-Loop Mandate:** Every score, role label, and predicted link is strictly a decision-support lead requiring human investigator corroboration and judicial authorization.
-        - **Full Explainability (XAI):** Composite risk scores (0–100) decompose transparently into 6 auditable pillars (Network, Telecom, Financial, FIR/History, Isolation Forest, Social) plus plain-English lead narratives.
-        - **Role-Based Access Control (RBAC):** Designed for tiered agency clearance (Field IO, Supervisory SP, Nodal Cyber/EOW Analyst).
-        - **Immutable Audit Logging:** Every dataset load, entity ingestion, query, and report export is timestamped in SQLite `audit_log`.
-        - **Privacy & Synthetic Compliance:** All 250 individuals, phone numbers, IMEIs, accounts, and FIRs in this demo are 100% synthetic.
+        - **Human-in-the-Loop Mandate:** Every risk score, role assessment, and predicted link operates strictly as an investigative lead requiring analyst verification and legal authorization.
+        - **Transparent Risk Decomposition:** Composite scores (0–100) decompose across six auditable signals: Network Centrality, Telecom Reuse, Financial Velocity, FIR/History, Isolation Forest, and Social Telemetry.
+        - **Immutable Audit Trail:** Every corpus reload, evidence ingestion, natural-language query, and dossier export is logged in SQLite `audit_log`.
+        - **Data Privacy:** All subjects, phone identifiers, accounts, and incident reports in the baseline corpus are strictly synthetic.
         """
     )
 
 with c2:
-    st.subheader("4. Future Scope (Production MHA Deployment)")
+    st.subheader("Deployment & Integration Roadmap")
     st.markdown(
         """
-        - **CCTNS & ICJS Integration:** Direct real-time ingestion adapters for Crime and Criminal Tracking Network & Systems (CCTNS), Vahan, and FIU-IND STR feeds.
-        - **Multilingual Indic NLP:** Transformer NER fine-tuned on Hindi, Kannada, Tamil, Marathi, Telugu, and Hinglish police diaries.
-        - **Crypto & Blockchain Tracing:** On-chain wallet clustering & VASP off-ramp correlation for darknet narcotics payments.
-        - **Enterprise Graph Persistence:** Drop-in migration from NetworkX/SQLite to Neo4j / JanusGraph for multi-crore entity scale.
+        - **Records System Connectors:** Adapter interfaces for CCTNS, Vahan registry queries, and FIU-IND Suspicious Transaction Report (STR) feeds.
+        - **Multilingual Indic NER:** Domain-adapted transformer models for Hindi, Kannada, Tamil, Marathi, Telugu, and Hinglish case diaries.
+        - **On-Chain Financial Correlation:** Wallet clustering and VASP off-ramp correlation alongside UPI/NEFT transaction graphs.
+        - **Distributed Graph Persistence:** Drop-in repository driver migration from NetworkX/SQLite to Neo4j or JanusGraph for multi-million node scale.
         """
     )
 
-st.subheader("5. Live Audit Log (SQLite `audit_log`)")
+st.divider()
+st.subheader("System Audit Log")
 try:
     audit_df = load_table("audit_log").sort_values("id", ascending=False).head(25)
-    st.dataframe(audit_df, use_container_width=True, hide_index=True)
+    st.dataframe(audit_df, width="stretch", hide_index=True)
 except Exception as exc:
     st.warning(f"Audit log unavailable: {exc}")
