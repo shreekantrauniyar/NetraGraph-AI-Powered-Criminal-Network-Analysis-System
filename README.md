@@ -48,33 +48,43 @@ Streamlit Command Centre (app.py + 9 pages/ + PDF/HTML Reports + NL Query)
 
 ---
 
-## 5. Setup & Run Commands
+## 5. Quick Start, Sharing & Deployment
 
-See [SETUP_LOCAL.md](SETUP_LOCAL.md) for full Windows/macOS/Linux VS Code instructions and troubleshooting.
-
+### Option A — 1-Click Local Run (Easiest for Friends)
 ```bash
-# 1. Create and activate virtual environment (Python 3.10 – 3.12)
+git clone <your-github-repo-url>
+cd <repo-folder>
+
+# macOS / Linux:
+./run.sh
+
+# Windows (double-click run.bat or run in PowerShell/CMD):
+run.bat
+```
+Both scripts automatically create `.venv`, install `requirements.txt`, generate the synthetic SQLite DB (`data/netragraph.db`), and launch **http://localhost:8501**. See [SETUP_LOCAL.md](SETUP_LOCAL.md) for VS Code instructions and troubleshooting.
+
+### Option B — Free Hosted Link via Streamlit Community Cloud (Share a URL)
+1. Push this repository to GitHub (`.gitignore` already excludes `.venv/` and runtime `.db` files).
+2. Go to [share.streamlit.io](https://share.streamlit.io) -> **New app**.
+3. Select your repository, branch (`main`), and main file path **`app.py`**, then click **Deploy** (zero secrets/API keys required).
+
+### Option C — Docker (Render / Railway / Cloud Run / Local Container)
+```bash
+docker build -t netragraph .
+docker run -p 8501:8501 netragraph
+```
+
+### Option D — Manual Setup & Test Suite
+```bash
 python -m venv .venv
-# Linux / macOS:
-source .venv/bin/activate
-# Windows PowerShell:
-# .venv\Scripts\Activate.ps1
-
-# 2. Install pinned dependencies
+source .venv/bin/activate        # Windows PowerShell: .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-
-# 3. Generate deterministic synthetic data & SQLite DB
 python data/generate_data.py
-
-# 4. Run standard-library sanity test + full pytest detection benchmark
-python tests/test_stdlib_sanity.py
-pytest -s tests/test_detection.py
-
-# 5. Launch the Streamlit command centre
+pytest -s tests/ -q              # Runs stdlib sanity, ring detection, and all 10 page smoke tests
 streamlit run app.py
 ```
 
-*(Note: `spacy` / `en_core_web_sm` is optional — when missing, `modules/extraction.py` displays a one-line notice on `02_Entity_Extraction` and runs cleanly via its built-in offline regex + Indian gazetteer + fuzzy-matching fallback. PyVis renders offline with `cdn_resources="in_line"`. Run `pytest -s tests/test_detection.py` locally after installing dependencies to measure exact planted-ring Recall, Precision, F1, and Top-15 Recall.)*
+*(Note: `spacy` / `en_core_web_sm` is optional — when missing, `modules/extraction.py` displays a one-line notice on `02_Entity_Extraction` and runs cleanly via its built-in offline regex + Indian gazetteer + fuzzy-matching fallback. PyVis renders offline with embedded `vis-network` assets and zero external CDN calls.)*
 
 ---
 

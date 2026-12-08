@@ -1,8 +1,35 @@
+# Python & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.Python
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Generated runtime SQLite DB & exports (auto-rebuilt by data/generate_data.py)
+data/netragraph.db
+data/*.db-journal
+data/*.db-wal
+*.pdf
+
+# Browser test artifacts & AI Studio internal files
+.playwright-cli/
+.aistudio/
+
+# Node / frontend tooling artifacts
 node_modules/
 build/
 dist/
 coverage/
+
+# OS & environment secrets
 .DS_Store
+Thumbs.db
 *.log
 .env*
 !.env.example
