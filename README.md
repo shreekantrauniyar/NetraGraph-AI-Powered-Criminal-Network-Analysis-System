@@ -2,6 +2,8 @@
 
 **Smart India Hackathon 2026 | Problem Statement 26189 | Ministry of Home Affairs (MHA)**
 
+🚀 **Live Demo:** [netragraph.streamlit.app](https://netragraph.streamlit.app/) — free tier, so if it has gone to sleep, tap wake-up and give it about a minute.
+
 > **Notice:** This demonstration uses **100% SYNTHETIC DATA** (250 synthetic individuals, 8,000 CDRs, 3,000 bank/UPI transactions, 60 FIR reports, 150 social-media logs, and 65 prior case histories). It runs **100% locally and offline** with **no API keys** and **no internet access** required.
 
 ---
