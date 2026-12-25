@@ -54,8 +54,8 @@ Streamlit Command Centre (app.py + 9 pages/ + PDF/HTML Reports + NL Query)
 
 ### Option A — 1-Click Local Run (Easiest for Friends)
 ```bash
-git clone <your-github-repo-url>
-cd <repo-folder>
+git clone https://github.com/shreekantrauniyar/NetraGraph-AI-Powered-Criminal-Network-Analysis-System.git
+cd NetraGraph-AI-Powered-Criminal-Network-Analysis-System
 
 # macOS / Linux:
 ./run.sh
